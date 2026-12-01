@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {
   --bg-color: #0f172a;
@@ -6,9 +6,14 @@
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --accent: #f8fafc;
+  --accent-cyan: #38bdf8;
   --danger: #ef4444;
   --success: #10b981;
+  --warning: #facc15;
   --border: #334155;
+  --bottom-nav-height: 68px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -17,18 +22,24 @@
   box-sizing: border-box;
 }
 
+html, body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-color);
   background-image: radial-gradient(at 0% 0%, rgba(30, 41, 59, 0.5) 0, transparent 50%), 
                     radial-gradient(at 50% 0%, rgba(15, 23, 42, 1) 0, transparent 50%);
-  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--text-primary);
   line-height: 1.5;
+  overscroll-behavior-y: none;
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .container {
@@ -42,7 +53,7 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  padding: 12px 20px; /* Incremented vertical padding for min 44px height */
+  padding: 12px 20px;
   border-radius: 8px;
   font-weight: 600;
   transition: all 0.2s ease;
@@ -50,11 +61,11 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  -webkit-tap-highlight-color: transparent; /* Remove default iOS tap highlight */
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.96); /* Tactile feedback on tap */
+  transform: scale(0.96);
 }
 
 button:disabled {
@@ -62,7 +73,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Primary Button (White on Black) */
+/* Primary Button */
 .btn-primary {
   background: var(--accent);
   color: #000;
@@ -73,7 +84,7 @@ button:disabled {
   transform: translateY(-1px);
 }
 
-/* Secondary Button (Outline) */
+/* Secondary Button */
 .btn-secondary {
   background: transparent;
   color: var(--text-primary);
@@ -124,6 +135,9 @@ h1, h2, h3 {
 .success-text { color: var(--success); }
 
 @media (max-width: 768px) {
-  .container { padding: 0 16px; }
-  h1 { font-size: 1.8rem; }
+  body {
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+  }
+  .container { padding: 0 14px; }
+  h1 { font-size: 1.7rem; }
 }

@@ -1,0 +1,11 @@
+{
+  "althlas-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python ../althlas/scripts/agy_sync_hook.py",
+        "timeout": 30
+      }
+    ]
+  }
+}

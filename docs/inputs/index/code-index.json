@@ -1,0 +1,197 @@
+{
+  "project": "Toneleros",
+  "languages": ["Python 3.11", "JavaScript (React 18 JSX)"],
+  "root": ".",
+  "build_system": "Docker Compose + Vite + Uvicorn",
+  "indexed_date": "2026-11-29",
+  "modules": [
+    {
+      "id": "MOD-API-CORE",
+      "subsystem": "API",
+      "swdd_module": "api-core",
+      "path": "backend/app/core/, backend/app/db/, backend/app/main.py",
+      "files_count": 10,
+      "measured_lines": 243,
+      "interfaces": ["GET /api/health", "GET /", "Static /uploads"],
+      "dependencies": [],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-AUTH",
+      "subsystem": "API",
+      "swdd_module": "api-auth",
+      "path": "backend/app/routes/auth.py, backend/app/services/auth_service.py, backend/app/models/user.py",
+      "files_count": 4,
+      "measured_lines": 85,
+      "interfaces": ["POST /api/auth/login", "GET /api/auth/me"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-EVENTS",
+      "subsystem": "API",
+      "swdd_module": "api-events",
+      "path": "backend/app/routes/events.py, backend/app/models/event.py, backend/app/schemas/event_schema.py",
+      "files_count": 3,
+      "measured_lines": 355,
+      "interfaces": ["/api/events/*"],
+      "dependencies": ["MOD-API-CORE", "MOD-API-CLIENTS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-CLIENTS",
+      "subsystem": "API",
+      "swdd_module": "api-clients",
+      "path": "backend/app/routes/clients.py, backend/app/models/client.py, backend/app/schemas/client_schema.py",
+      "files_count": 3,
+      "measured_lines": 109,
+      "interfaces": ["/api/clients/*"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-FINANCE",
+      "subsystem": "API",
+      "swdd_module": "api-finance",
+      "path": "backend/app/routes/finance.py, backend/app/models/expense.py, backend/app/schemas/finance_schema.py",
+      "files_count": 3,
+      "measured_lines": 125,
+      "interfaces": ["/api/finance/*"],
+      "dependencies": ["MOD-API-CORE", "MOD-API-EVENTS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-DOCS",
+      "subsystem": "API",
+      "swdd_module": "api-documents",
+      "path": "backend/app/routes/documents.py, backend/app/models/document.py, backend/app/schemas/document_schema.py",
+      "files_count": 3,
+      "measured_lines": 147,
+      "interfaces": ["/api/documents/*"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-MEDIA",
+      "subsystem": "API",
+      "swdd_module": "api-media",
+      "path": "backend/app/routes/media.py, backend/app/models/media.py, backend/app/schemas/media_schema.py",
+      "files_count": 3,
+      "measured_lines": 159,
+      "interfaces": ["/api/media/*"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-VACATIONS",
+      "subsystem": "API",
+      "swdd_module": "api-vacations",
+      "path": "backend/app/routes/vacations.py, backend/app/models/vacation.py, backend/app/schemas/vacation_schema.py",
+      "files_count": 3,
+      "measured_lines": 246,
+      "interfaces": ["/api/vacations/*"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-API-SYSTEM",
+      "subsystem": "API",
+      "swdd_module": "api-system",
+      "path": "backend/app/routes/system.py",
+      "files_count": 1,
+      "measured_lines": 26,
+      "interfaces": ["GET /api/system/backup"],
+      "dependencies": ["MOD-API-CORE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-SHELL",
+      "subsystem": "WEB",
+      "swdd_module": "web-shell",
+      "path": "frontend/src/App.jsx, frontend/src/context/, frontend/src/components/auth/, frontend/src/components/common/, frontend/src/pages/Dashboard.jsx",
+      "files_count": 12,
+      "measured_lines": 1699,
+      "interfaces": ["SPA Shell & Auth"],
+      "dependencies": ["MOD-API-AUTH"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-EVENTS",
+      "subsystem": "WEB",
+      "swdd_module": "web-events",
+      "path": "frontend/src/pages/Events.jsx, frontend/src/components/events/, frontend/src/services/eventsService.js",
+      "files_count": 13,
+      "measured_lines": 2789,
+      "interfaces": ["UI Agenda & Actuaciones"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-EVENTS", "MOD-API-CLIENTS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-CLIENTS",
+      "subsystem": "WEB",
+      "swdd_module": "web-clients",
+      "path": "frontend/src/pages/Clients.jsx, frontend/src/components/clients/, frontend/src/services/clientsService.js",
+      "files_count": 5,
+      "measured_lines": 644,
+      "interfaces": ["UI Clientes"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-CLIENTS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-FINANCE",
+      "subsystem": "WEB",
+      "swdd_module": "web-finance",
+      "path": "frontend/src/pages/Finance.jsx, frontend/src/components/finance/, frontend/src/services/financeService.js",
+      "files_count": 9,
+      "measured_lines": 1756,
+      "interfaces": ["UI Finanzas & Gastos"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-FINANCE"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-DOCS",
+      "subsystem": "WEB",
+      "swdd_module": "web-documents",
+      "path": "frontend/src/pages/Documents.jsx, frontend/src/pages/DocumentViewer.jsx, frontend/src/services/documentsService.js",
+      "files_count": 5,
+      "measured_lines": 856,
+      "interfaces": ["UI Documentos & Visor"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-DOCS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-MEDIA",
+      "subsystem": "WEB",
+      "swdd_module": "web-media",
+      "path": "frontend/src/pages/Media.jsx, frontend/src/services/mediaService.js",
+      "files_count": 3,
+      "measured_lines": 602,
+      "interfaces": ["UI Galeria Multimedia"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-MEDIA"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-WEB-VACATIONS",
+      "subsystem": "WEB",
+      "swdd_module": "web-vacations",
+      "path": "frontend/src/pages/Vacations.jsx, frontend/src/services/vacationsService.js, frontend/src/utils/vacationUtils.js",
+      "files_count": 4,
+      "measured_lines": 1314,
+      "interfaces": ["UI Vacaciones"],
+      "dependencies": ["MOD-WEB-SHELL", "MOD-API-VACATIONS"],
+      "status": "pending"
+    },
+    {
+      "id": "MOD-INFRA-DEPLOY",
+      "subsystem": "INFRA",
+      "swdd_module": "infra-deploy",
+      "path": "docker-compose.yml, docker-compose.prod.yml, Caddyfile",
+      "files_count": 5,
+      "measured_lines": 180,
+      "interfaces": ["HTTP 80/443 (Caddy)", "Local 3000/8000"],
+      "dependencies": [],
+      "status": "pending"
+    }
+  ],
+  "protos": []
+}

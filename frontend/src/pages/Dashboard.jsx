@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { format, differenceInCalendarDays } from 'date-fns';
+import { es } from 'date-fns/locale';
 import styles from './Dashboard.module.css';
 import { Header } from '../components/common/Header';
+import { PwaControls } from '../components/common/PwaControls';
 import apiClient from '../services/apiClient';
+import eventsService from '../services/eventsService';
+import { parseLocalDate } from '../utils/dateUtils';
 
 // Custom SVG Icons
 const CalendarIcon = () => (
@@ -29,15 +34,95 @@ const SunIcon = () => (
 );
 
 export const Dashboard = () => {
+  const [nextGig, setNextGig] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    eventsService
+      .getEvents(false)
+      .then((list) => {
+        if (!active || !Array.isArray(list) || list.length === 0) return;
+        const confirmed = list.find((e) => e.estado === 'CONFIRMADO');
+        setNextGig(confirmed || list[0]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const renderCountdown = (fechaStr) => {
+    const gigDate = parseLocalDate(fechaStr);
+    const diff = differenceInCalendarDays(gigDate, new Date());
+    if (diff <= 0) return '🔥 ¡HOY!';
+    if (diff === 1) return '⚡ Mañana';
+    return `En ${diff} días`;
+  };
+
   return (
     <div className={styles.dashboardContainer}>
-      <Header />
+      <Header title="Inicio" />
       <div className={styles.heroSection}>
         <div className={styles.heroGlow}></div>
         <div className="container">
           <div className={styles.welcome}>
-            <img src="/logo.png" alt="Toneleros Logo" className={styles.mainLogo} onError={(e) => e.target.style.display = 'none'} />
+            <img
+              src="/logo.png"
+              alt="Toneleros Logo"
+              className={styles.mainLogo}
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
           </div>
+
+          {nextGig && (
+            <section className={styles.nextGigCard} aria-label="Próxima actuación">
+              <div className={styles.nextGigTop}>
+                <span className={styles.nextGigTag}>
+                  {nextGig.estado === 'NEGOCIACION' ? '⌛ Próximo (Negociación)' : '🎸 Próximo Bolo'}
+                </span>
+                <span className={styles.countdownPill}>{renderCountdown(nextGig.fecha)}</span>
+              </div>
+
+              <div className={styles.nextGigBody}>
+                <h2 className={styles.nextGigPlace}>{nextGig.direccion || 'Ubicación por confirmar'}</h2>
+                <div className={styles.nextGigMeta}>
+                  <span>
+                    📅 {format(parseLocalDate(nextGig.fecha), "EEE d MMM", { locale: es })}
+                  </span>
+                  <span>
+                    🕒 Llegada {nextGig.hora_llegada || '--:--'} · Inicio {nextGig.hora_comienzo || '--:--'}
+                  </span>
+                  <span>
+                    {nextGig.equipo ? '🔊 Sonido nuestro' : '🏠 Sonido cliente'}
+                  </span>
+                </div>
+              </div>
+
+              <div className={styles.nextGigActions}>
+                {nextGig.direccion && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nextGig.direccion)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.nextGigMapsBtn}
+                  >
+                    📍 Cómo llegar
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className={styles.nextGigDetailBtn}
+                  onClick={() => {
+                    window.location.hash = `#/events?eventId=${nextGig.id}`;
+                  }}
+                >
+                  Ver ficha →
+                </button>
+              </div>
+            </section>
+          )}
 
           <div className={styles.grid}>
             <button className={styles.card} onClick={() => { window.location.hash = '#/events'; }}>
@@ -83,6 +168,8 @@ export const Dashboard = () => {
             </button>
           </div>
 
+          <PwaControls variant="card" />
+
           <div className={styles.backupSection}>
             <button
               className={styles.simpleButton}
@@ -97,7 +184,7 @@ export const Dashboard = () => {
                   link.click();
                   link.parentNode.removeChild(link);
                 } catch (e) {
-                  alert("Error al descargar la base de datos.");
+                  alert('Error al descargar la base de datos.');
                 }
               }}
             >

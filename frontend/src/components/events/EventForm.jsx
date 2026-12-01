@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import styles from './EventForm.module.css';
 import { eventsService } from '../../services/eventsService';
+import clientsService from '../../services/clientsService';
 import { checkVacationOverlap } from '../../utils/vacationUtils';
 
 export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) => {
+  const [clients, setClients] = useState([]);
   const [form, setForm] = useState({
     tipo: '',
     fecha: '',
@@ -24,6 +26,26 @@ export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) 
   const [error, setError] = useState(null);
 
   const isEditing = !!initialData;
+
+  useEffect(() => {
+    clientsService
+      .getClients()
+      .then((list) => setClients(Array.isArray(list) ? list : []))
+      .catch(() => {});
+  }, []);
+
+  const handleSelectClient = (e) => {
+    const clientId = parseInt(e.target.value, 10);
+    if (Number.isNaN(clientId)) return;
+    const found = clients.find((c) => c.id === clientId);
+    if (!found) return;
+    setForm((prev) => ({
+      ...prev,
+      pContacto: found.nombre || prev.pContacto,
+      tlf: found.telefono ? String(found.telefono).replace(/\D/g, '') : prev.tlf,
+      direccion: found.direccion || prev.direccion,
+    }));
+  };
 
   useEffect(() => {
     // Check for pre-fill data (from Clients section)
@@ -167,6 +189,19 @@ export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) 
 
       <div className={styles.formWrapper}>
         <form className={styles.form} onSubmit={handleSubmit}>
+          {clients.length > 0 && !isEditing && (
+            <div className={`${styles.inputGroup} ${styles.fullWidth}`} style={{ marginBottom: '16px' }}>
+              <label className={styles.label}>Autocompletar desde cliente guardado (opcional)</label>
+              <select className={styles.input} defaultValue="" onChange={handleSelectClient}>
+                <option value="">Selecciona un cliente para rellenar contacto, teléfono y dirección...</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}{c.telefono ? ` · ${c.telefono}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className={styles.grid}>
               <div className={styles.inputGroup}>
                 <label className={styles.label}>Tipo de Evento</label>
@@ -248,6 +283,9 @@ export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) 
                 <input 
                   className={styles.input}
                   name="tlf" 
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={form.tlf} 
                   onChange={handleChange} 
                   placeholder="Número de teléfono"
@@ -260,6 +298,7 @@ export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) 
                   className={styles.input}
                   name="presupuesto" 
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   step="1"
                   value={form.presupuesto} 
@@ -285,6 +324,7 @@ export const EventForm = ({ onCreated, initialData, onCancel, vacations = [] }) 
                   className={styles.input}
                   name="senal" 
                   type="number"
+                  inputMode="numeric"
                   value={form.senal} 
                   onChange={handleChange} 
                   placeholder="0.00"

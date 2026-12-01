@@ -518,7 +518,7 @@
   border-radius: 16px;
   width: 100%;
   max-width: 480px;
-  max-height: 80vh;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
@@ -590,21 +590,62 @@
 
 /* Responsividad para móviles */
 @media (max-width: 600px) {
+  .mainContainer {
+    padding: 14px 14px 28px;
+  }
+
+  .headerRow {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
   .title {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+  }
+
+  .controlsRow {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .selectorWrapper {
+    flex: 1;
   }
 
   .metricValueLarge {
-    font-size: 2.6rem;
+    font-size: 2.35rem;
   }
 
   .membersGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 
   .heroCard,
   .upcomingCard,
   .monthsComparisonCard {
-    padding: 20px 18px;
+    padding: 18px 16px;
+  }
+
+  .modalBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .expensesModal {
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: var(--safe-bottom, 0px);
+  }
+
+  .closeBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
 }

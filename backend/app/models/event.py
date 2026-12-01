@@ -22,6 +22,7 @@ class Event(Base):
     archivado = Column(Boolean, default=False)
     estado = Column(String(50), default="NEGOCIACION") # "NEGOCIACION" or "CONFIRMADO"
     created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=True, default=None)
     
     def __repr__(self):
         return f"<Event(id={self.id}, tipo={self.tipo}, fecha={self.fecha})>"

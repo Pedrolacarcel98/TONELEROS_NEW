@@ -43,10 +43,34 @@ const loadPdfJs = () => {
  */
 const PdfFirstPagePreview = ({ doc, url }) => {
   const cacheKey = doc?.id ? `doc-${doc.id}` : url;
+  const wrapperRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(() => pdfThumbnailCache.has(cacheKey));
   const [thumbDataUrl, setThumbDataUrl] = useState(() => pdfThumbnailCache.get(cacheKey) || null);
   const [failed, setFailed] = useState(false);
 
+  // Carga perezosa para no descargar todos los PDFs de golpe en redes móviles
   useEffect(() => {
+    if (isVisible) return;
+    const node = wrapperRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '150px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
     let isMounted = true;
     if (pdfThumbnailCache.has(cacheKey)) {
       setThumbDataUrl(pdfThumbnailCache.get(cacheKey));
@@ -99,10 +123,10 @@ const PdfFirstPagePreview = ({ doc, url }) => {
     return () => {
       isMounted = false;
     };
-  }, [cacheKey, doc]);
+  }, [cacheKey, doc, isVisible]);
 
   return (
-    <div className={styles.pdfPreviewWrapper}>
+    <div ref={wrapperRef} className={styles.pdfPreviewWrapper}>
       {thumbDataUrl ? (
         <img
           src={thumbDataUrl}
@@ -134,6 +158,7 @@ const Documents = () => {
   const [items, setItems] = useState([]);
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [sharingId, setSharingId] = useState(null);
   const fileRef = useRef();
 
@@ -155,14 +180,17 @@ const Documents = () => {
     e.preventDefault();
     if (!file) return;
     setLoading(true);
+    setUploadProgress(0);
     try {
-      await documentsService.upload(file);
+      await documentsService.upload(file, (pct) => setUploadProgress(pct));
       setFile(null);
       fileRef.current.value = '';
       await load();
     } catch (e) { 
       console.error(e); 
+      alert('Error al subir el documento');
     } finally {
+      setUploadProgress(null);
       setLoading(false);
     }
   };
@@ -216,7 +244,7 @@ const Documents = () => {
     const url = documentsService.downloadUrl(doc);
 
     if (mime.startsWith('image/')) {
-      return <img src={url} alt={doc.original_name} className={styles.previewImg} />;
+      return <img src={url} alt={doc.original_name} className={styles.previewImg} loading="lazy" />;
     }
 
     if (mime.includes('pdf') || nameLower.endsWith('.pdf')) {
@@ -253,7 +281,7 @@ const Documents = () => {
 
   return (
     <div className={styles.documentsContainer}>
-      <Header showBack={true} />
+      <Header title="Documentos" />
       <div className="container">
         <div className={styles.pageHeader}>
           <h1>Documentos</h1>
@@ -278,7 +306,9 @@ const Documents = () => {
                 disabled={loading || !file} 
                 className={styles.uploadBtn}
               >
-                {loading ? 'Subiendo...' : 'Subir Documento'}
+                {loading
+                  ? `Subiendo${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                  : 'Subir Documento'}
               </button>
             </form>
           </div>

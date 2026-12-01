@@ -6,7 +6,8 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  height: 72px;
+  min-height: calc(68px + var(--safe-top, 0px));
+  padding-top: var(--safe-top, 0px);
   display: flex;
   align-items: center;
   width: 100%;
@@ -32,6 +33,25 @@
   align-items: center;
   gap: 16px;
   position: relative;
+}
+
+.backBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.backBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Botón 3 Rayas (Hamburguesa) */
@@ -331,38 +351,50 @@
 /* Ajustes Responsive para Móviles */
 @media (max-width: 768px) {
   .header {
-    height: 66px;
+    min-height: calc(60px + var(--safe-top, 0px));
   }
 
   .headerContainer {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  .leftSection {
+    gap: 10px;
+    min-width: 0;
   }
 
   .hamburgerBtn {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
   }
 
   .hamburgerIcon {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
   }
 
   .pageTitle {
-    display: none; /* En móvil dejamos todo el espacio al menú y al logo */
+    display: inline-block;
+    font-size: 0.92rem;
+    padding: 5px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
   }
 
   .logoImg {
-    height: 38px;
-    max-width: 140px;
+    height: 34px;
+    max-width: 115px;
   }
 
   .dropdownMenu {
     position: fixed;
-    top: 70px;
+    top: calc(64px + var(--safe-top, 0px));
     left: 12px;
     right: 12px;
     width: auto;
-    max-height: calc(100vh - 86px);
+    max-height: calc(100dvh - 84px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+    overflow-y: auto;
   }
 }

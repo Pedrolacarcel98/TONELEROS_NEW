@@ -6,12 +6,18 @@ const mediaService = {
     return apiClient.get(url).then(res => res.data);
   },
 
-  upload: (file, type) => {
+  upload: (file, type, onProgress = null) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('media_type', type);
     return apiClient.post('/media/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 180000,
+      onUploadProgress: onProgress
+        ? (evt) => {
+            if (evt.total) onProgress(Math.round((evt.loaded * 100) / evt.total));
+          }
+        : undefined,
     }).then(res => res.data);
   },
 

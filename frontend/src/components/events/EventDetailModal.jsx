@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './EventDetailModal.module.css';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -6,12 +6,71 @@ import { eventsService } from '../../services/eventsService';
 import { parseLocalDate } from '../../utils/dateUtils';
 import { getEventPriceGradient } from '../../utils/pricingUtils';
 
+const formatUtcTimestamp = (raw) => {
+  if (!raw) return null;
+  const iso = /[zZ]|[+-]\d{2}:\d{2}$/.test(raw) ? raw : `${raw}Z`;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return format(d, "d MMM yyyy, HH:mm", { locale: es });
+};
+
+const normalizePhoneDigits = (raw) => {
+  if (raw === null || raw === undefined) return '';
+  return String(raw).replace(/\D/g, '');
+};
+
 export const EventDetailModal = ({ event, onClose, onUpdate, onEdit }) => {
+  const [shareCopied, setShareCopied] = useState(false);
+
+  useEffect(() => {
+    if (!event) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [event]);
+
   if (!event) return null;
 
   const eventDate = parseLocalDate(event.fecha);
   const isNegotiation = event.estado === 'NEGOCIACION';
   const priceGrad = getEventPriceGradient(event.presupuesto, event.equipo);
+  const lastEditedLabel = formatUtcTimestamp(event.updated_at);
+
+  const phoneDigits = normalizePhoneDigits(event.tlf);
+  const hasPhone = phoneDigits.length >= 6 && phoneDigits !== '0';
+  const whatsappNumber = phoneDigits.length === 9 ? `34${phoneDigits}` : phoneDigits;
+  const mapsUrl = event.direccion
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.direccion)}`
+    : null;
+
+  const handleShareEvent = async () => {
+    const fechaTxt = format(eventDate, "EEEE d 'de' MMMM yyyy", { locale: es });
+    const summary = [
+      `🎸 Toneleros — ${event.tipo} (${isNegotiation ? 'En negociación' : 'Confirmado'})`,
+      `📅 ${fechaTxt}`,
+      `🕒 Llegada: ${event.hora_llegada || '--:--'} | Comienzo: ${event.hora_comienzo || '--:--'}`,
+      `📍 ${event.direccion || 'Sin dirección'}`,
+      `🔊 Sonido: ${event.equipo ? 'Nosotros' : 'Cliente'}`,
+      `👤 Contacto: ${event.pContacto}${hasPhone ? ` (${phoneDigits})` : ''}`,
+      mapsUrl ? `🗺️ Maps: ${mapsUrl}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Bolo: ${event.tipo}`, text: summary });
+        return;
+      }
+      await navigator.clipboard.writeText(summary);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2200);
+    } catch (_) {
+      // Usuario canceló compartir
+    }
+  };
 
   const handleEdit = () => {
     onEdit(event);
@@ -27,6 +86,7 @@ export const EventDetailModal = ({ event, onClose, onUpdate, onEdit }) => {
       delete updatedData.id;
       delete updatedData.archivado;
       delete updatedData.created_at;
+      delete updatedData.updated_at;
       
       await eventsService.updateEvent(event.id, updatedData);
       if (onUpdate) onUpdate();
@@ -42,6 +102,7 @@ export const EventDetailModal = ({ event, onClose, onUpdate, onEdit }) => {
       delete updatedData.id;
       delete updatedData.archivado;
       delete updatedData.created_at;
+      delete updatedData.updated_at;
       
       await eventsService.updateEvent(event.id, updatedData);
       if (onUpdate) onUpdate();
@@ -76,6 +137,42 @@ export const EventDetailModal = ({ event, onClose, onUpdate, onEdit }) => {
         </header>
 
         <div className={styles.content}>
+          {/* Barra de acciones rápidas móviles (1 toque) */}
+          <div className={styles.quickActionBar}>
+            {hasPhone && (
+              <a href={`tel:${phoneDigits}`} className={styles.quickActionBtn}>
+                <span>📞</span>
+                <span>Llamar</span>
+              </a>
+            )}
+            {hasPhone && (
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.quickActionBtn} ${styles.quickWhatsApp}`}
+              >
+                <span>💬</span>
+                <span>WhatsApp</span>
+              </a>
+            )}
+            {mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.quickActionBtn} ${styles.quickMaps}`}
+              >
+                <span>📍</span>
+                <span>Maps</span>
+              </a>
+            )}
+            <button type="button" onClick={handleShareEvent} className={styles.quickActionBtn}>
+              <span>{shareCopied ? '✅' : '📤'}</span>
+              <span>{shareCopied ? 'Copiado' : 'Compartir'}</span>
+            </button>
+          </div>
+
           <div className={styles.mainGrid}>
             <div className={styles.infoSection}>
               <h3 className={styles.sectionTitle}>Detalles del Evento</h3>
@@ -104,6 +201,12 @@ export const EventDetailModal = ({ event, onClose, onUpdate, onEdit }) => {
               <div className={styles.infoRow}>
                 <span className={styles.label}>Equipo de Sonido:</span>
                 <span className={styles.value}>{event.equipo ? '🔊 Nosotros (Media 750 €)' : '🏠 Cliente (Media 600 €)'}</span>
+              </div>
+              <div className={styles.infoRow}>
+                <span className={styles.label}>Última edición:</span>
+                <span className={styles.value}>
+                  {lastEditedLabel ? `🕒 ${lastEditedLabel}` : 'Sin ediciones posteriores'}
+                </span>
               </div>
             </div>
 

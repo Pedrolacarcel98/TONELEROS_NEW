@@ -78,6 +78,8 @@ const ClientForm = ({ onCreated, initialData, onCancel }) => {
             <label>Email</label>
             <input
               type="email"
+              inputMode="email"
+              autoCapitalize="none"
               name="email"
               value={formData.email}
               onChange={handleChange}
@@ -87,7 +89,9 @@ const ClientForm = ({ onCreated, initialData, onCancel }) => {
           <div className={styles.inputGroup}>
             <label>Teléfono</label>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               name="telefono"
               value={formData.telefono}
               onChange={handleChange}

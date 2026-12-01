@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './Header.module.css';
 import { useAuth } from '../../hooks/useAuth';
+import { PwaControls } from './PwaControls';
 
 const NAV_ITEMS = [
   { label: 'Inicio', icon: '🏠', hash: '#/' },
@@ -12,11 +13,20 @@ const NAV_ITEMS = [
   { label: 'Estadísticas', icon: '📊', hash: '#/finance' },
 ];
 
-export const Header = ({ title = null }) => {
+export const Header = ({ title = null, backTo = null }) => {
   const { user, logout } = useAuth();
   const [currentHash, setCurrentHash] = useState(() => window.location.hash || '#/');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -60,8 +70,19 @@ export const Header = ({ title = null }) => {
     <header className={styles.header}>
       <div className={styles.headerContainer}>
         <div className={styles.innerHeader} ref={menuRef}>
-          {/* Lado Izquierdo: Botón 3 Rayas (Hamburguesa) + Título opcional */}
+          {/* Lado Izquierdo: Botón 3 Rayas (Hamburguesa) + Back opcional + Título */}
           <div className={styles.leftSection}>
+            {backTo && (
+              <button
+                type="button"
+                className={styles.backBtn}
+                onClick={() => navigateTo(backTo)}
+                title="Volver"
+                aria-label="Volver"
+              >
+                ←
+              </button>
+            )}
             <button
               type="button"
               className={`${styles.hamburgerBtn} ${isMenuOpen ? styles.hamburgerBtnActive : ''}`}
@@ -134,6 +155,11 @@ export const Header = ({ title = null }) => {
                       );
                     })}
                   </div>
+
+                  <div className={styles.dropdownDivider} />
+
+                  {/* Instalación PWA y Notificaciones Push */}
+                  <PwaControls variant="menu" />
 
                   <div className={styles.dropdownDivider} />
 
