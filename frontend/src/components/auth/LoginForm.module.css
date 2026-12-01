@@ -5,7 +5,7 @@
   align-items: center;
   min-height: 100dvh;
   padding: calc(20px + var(--safe-top, 0px)) 16px calc(24px + var(--safe-bottom, 0px));
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .bgGlow {

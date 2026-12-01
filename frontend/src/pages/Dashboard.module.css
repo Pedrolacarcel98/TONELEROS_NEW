@@ -6,7 +6,7 @@
 
 .heroSection {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
   padding: 60px 0 80px;
 }
 

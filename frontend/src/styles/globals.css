@@ -22,8 +22,7 @@
   box-sizing: border-box;
 }
 
-html, body {
-  overflow-x: hidden;
+html {
   -webkit-text-size-adjust: 100%;
 }
 
@@ -35,11 +34,11 @@ body {
   min-height: 100dvh;
   color: var(--text-primary);
   line-height: 1.5;
-  overscroll-behavior-y: none;
 }
 
 #root {
   min-height: 100dvh;
+  overflow-x: clip;
 }
 
 .container {

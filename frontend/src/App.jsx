@@ -55,6 +55,7 @@ function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      document.body.style.overflow = '';
       setCurrentHash(window.location.hash || '#/');
     };
 

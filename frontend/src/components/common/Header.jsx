@@ -20,15 +20,6 @@ export const Header = ({ title = null, backTo = null }) => {
   const menuRef = useRef(null);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isMenuOpen]);
-
-  useEffect(() => {
     const handleHashChange = () => {
       setCurrentHash(window.location.hash || '#/');
       setIsMenuOpen(false);
