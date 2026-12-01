@@ -12,18 +12,12 @@ router = APIRouter(prefix="/api/vacations", tags=["vacations"])
 OFFICIAL_MEMBERS = ["Pedro", "Pipa", "Alfonso", "Luis"]
 
 
-def _normalize_and_cleanup(db: Session, today: datetime.date):
-    """Normaliza end_date nulos y limpia registros de años anteriores para mantener la BD limpia."""
+def _normalize_null_end_dates(db: Session):
+    """Normaliza registros heredados con end_date nulo sin borrar histórico."""
     null_end = db.query(Vacation).filter(Vacation.end_date.is_(None)).all()
-    dirty = False
-    for v in null_end:
-        v.end_date = v.start_date
-        dirty = True
-
-    # Borrar automáticamente registros de años anteriores al actual
-    year_start = datetime.date(today.year, 1, 1)
-    deleted = db.query(Vacation).filter(Vacation.end_date < year_start).delete(synchronize_session=False)
-    if dirty or deleted:
+    if null_end:
+        for v in null_end:
+            v.end_date = v.start_date
         db.commit()
 
 
@@ -57,7 +51,7 @@ def _check_overlap(
 @router.get("/", response_model=List[VacationResponse])
 def list_vacations(include_past: bool = False, db: Session = Depends(get_db)):
     today = datetime.date.today()
-    _normalize_and_cleanup(db, today)
+    _normalize_null_end_dates(db)
 
     query = db.query(Vacation)
     if not include_past:

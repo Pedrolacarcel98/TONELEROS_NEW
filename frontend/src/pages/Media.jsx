@@ -8,9 +8,19 @@ const Media = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [sharingId, setSharingId] = useState(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!selectedMedia) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedMedia]);
 
   const loadMedia = async () => {
     setLoading(true);
@@ -33,13 +43,15 @@ const Media = () => {
     if (!file) return;
 
     setUploading(true);
+    setUploadProgress(0);
     try {
-      await mediaService.upload(file, activeTab);
+      await mediaService.upload(file, activeTab, (pct) => setUploadProgress(pct));
       loadMedia();
     } catch (error) {
       alert('Error al subir archivo');
       console.error(error);
     } finally {
+      setUploadProgress(null);
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -106,7 +118,7 @@ const Media = () => {
 
   return (
     <div className={styles.page}>
-      <Header showBack={true} />
+      <Header title="Multimedia" />
       
       <main className="container">
         <header className={styles.header}>
@@ -146,7 +158,9 @@ const Media = () => {
                 onClick={() => fileInputRef.current.click()}
                 disabled={uploading}
               >
-                {uploading ? 'Subiendo...' : `Subir ${activeTab === 'PHOTO' ? 'Foto' : activeTab === 'VIDEO' ? 'Video' : 'Audio'}`}
+                {uploading
+                  ? `Subiendo${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                  : `Subir ${activeTab === 'PHOTO' ? 'Foto' : activeTab === 'VIDEO' ? 'Video' : 'Audio'}`}
               </button>
             </div>
           </div>
@@ -159,14 +173,14 @@ const Media = () => {
             <p>No hay {activeTab === 'PHOTO' ? 'fotos' : activeTab === 'VIDEO' ? 'videos' : 'audios'} en la galería.</p>
           </div>
         ) : (
-          <div className={styles.grid}>
+          <div className={`${styles.grid} ${activeTab === 'AUDIO' ? styles.audioGrid : ''}`}>
             {items.map(item => (
               <div key={item.id} className={styles.itemCard}>
                 <div className={styles.preview} onClick={() => openFull(item)}>
                   {activeTab === 'PHOTO' ? (
-                    <img src={mediaService.getViewUrl(item.id)} alt={item.original_name} />
+                    <img src={mediaService.getViewUrl(item.id)} alt={item.original_name} loading="lazy" />
                   ) : activeTab === 'VIDEO' ? (
-                    <video src={mediaService.getViewUrl(item.id)} />
+                    <video src={mediaService.getViewUrl(item.id)} preload="metadata" playsInline muted />
                   ) : (
                     <div className={styles.audioPlaceholder}>
                       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -230,7 +244,7 @@ const Media = () => {
             {selectedMedia.media_type === 'PHOTO' ? (
               <img src={mediaService.getViewUrl(selectedMedia.id)} alt={selectedMedia.original_name} />
             ) : selectedMedia.media_type === 'VIDEO' ? (
-              <video src={mediaService.getViewUrl(selectedMedia.id)} controls autoPlay />
+              <video src={mediaService.getViewUrl(selectedMedia.id)} controls autoPlay playsInline />
             ) : (
               <div className={styles.audioModalContainer}>
                 <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginBottom: '20px'}}>

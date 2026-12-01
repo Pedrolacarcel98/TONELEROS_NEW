@@ -8,11 +8,15 @@ import { parseLocalDate } from '../../utils/dateUtils';
 import { getEventPriceGradient } from '../../utils/pricingUtils';
 
 export const EventsList = ({ onEdit, onRefresh, events = [], vacations = [], viewMode = 'cards' }) => {
-  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedEventId, setSelectedEventId] = useState(null);
   const [openTooltipId, setOpenTooltipId] = useState(null);
 
+  const selectedEvent = selectedEventId !== null
+    ? (events.find(e => e.id === selectedEventId) || null)
+    : null;
+
   const handleEditClick = (event) => {
-    setSelectedEvent(null);
+    setSelectedEventId(null);
     if (onEdit) onEdit(event);
   };
 
@@ -67,7 +71,7 @@ export const EventsList = ({ onEdit, onRefresh, events = [], vacations = [], vie
                     <div 
                       key={ev.id} 
                       className={`${styles.eventCard} ${isNegotiation ? styles.negotiationCard : ''} ${isArchived ? styles.archivedCard : ''}`} 
-                      onClick={() => setSelectedEvent(ev)}
+                      onClick={() => setSelectedEventId(ev.id)}
                     >
                       {overlaps.length > 0 && (
                         <div className={styles.warningContainerCard} onClick={(e) => { e.stopPropagation(); setOpenTooltipId(openTooltipId === ev.id ? null : ev.id); }}>
@@ -151,7 +155,7 @@ export const EventsList = ({ onEdit, onRefresh, events = [], vacations = [], vie
                       const priceGrad = getEventPriceGradient(ev.presupuesto, ev.equipo);
 
                       return (
-                        <tr key={ev.id} onClick={() => setSelectedEvent(ev)} className={`${styles.tableRow} ${isNegotiation ? styles.negotiationRow : ''}`}>
+                        <tr key={ev.id} onClick={() => setSelectedEventId(ev.id)} className={`${styles.tableRow} ${isNegotiation ? styles.negotiationRow : ''}`}>
                           <td className={styles.tableDate}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                               <div>
@@ -221,7 +225,7 @@ export const EventsList = ({ onEdit, onRefresh, events = [], vacations = [], vie
       {selectedEvent && (
         <EventDetailModal 
           event={selectedEvent} 
-          onClose={() => setSelectedEvent(null)} 
+          onClose={() => setSelectedEventId(null)} 
           onUpdate={onRefresh}
           onEdit={handleEditClick}
         />

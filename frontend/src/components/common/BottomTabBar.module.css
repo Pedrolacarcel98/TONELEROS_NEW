@@ -1,0 +1,55 @@
+.bottomNav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .bottomNav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 6px 6px calc(6px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .tabBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    min-height: 52px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+  }
+
+  .tabBtnActive {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.13);
+    font-weight: 700;
+  }
+
+  .tabIcon {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .tabLabel {
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+}

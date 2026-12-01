@@ -14,12 +14,13 @@ router = APIRouter(prefix="/api/finance", tags=["finance"])
 @router.get("/summary", response_model=FinanceSummary)
 def get_summary(db: Session = Depends(get_db)):
     now = datetime.utcnow()
-    # gross total
-    gross_total = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).scalar() or 0
+    confirmed_filter = (Event.archivado == False, Event.estado != "NEGOCIACION")
+    # gross total (solo eventos confirmados y no archivados)
+    gross_total = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).filter(*confirmed_filter).scalar() or 0
     # past
-    gross_past = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).filter(Event.fecha <= now).scalar() or 0
+    gross_past = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).filter(*confirmed_filter, Event.fecha <= now).scalar() or 0
     # future
-    gross_future = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).filter(Event.fecha > now).scalar() or 0
+    gross_future = db.query(func.coalesce(func.sum(Event.presupuesto), 0)).filter(*confirmed_filter, Event.fecha > now).scalar() or 0
 
     per_member = gross_total / 4.0 if gross_total else 0.0
 

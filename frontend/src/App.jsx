@@ -1,5 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { LoginForm } from './components/auth/LoginForm';
+import { BottomTabBar } from './components/common/BottomTabBar';
 import { useAuth } from './hooks/useAuth';
 import './styles/globals.css';
 
@@ -66,7 +67,7 @@ function App() {
   }
 
   const renderCurrentPage = () => {
-    if (currentHash === '#/events') {
+    if (currentHash === '#/events' || currentHash.startsWith('#/events?')) {
       return <Events />;
     }
     if (currentHash === '#/finance' || currentHash === '#/stats') {
@@ -91,9 +92,12 @@ function App() {
   };
 
   return (
-    <Suspense fallback={<PageLoadingFallback />}>
-      {renderCurrentPage()}
-    </Suspense>
+    <>
+      <Suspense fallback={<PageLoadingFallback />}>
+        {renderCurrentPage()}
+      </Suspense>
+      <BottomTabBar currentHash={currentHash} />
+    </>
   );
 }
 

@@ -345,39 +345,86 @@
   transform: translateY(-1px);
 }
 
+/* Acciones rápidas de Día de Bolo (1 toque) */
+.quickActionBar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.quickActionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px;
+  min-height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.quickActionBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.quickWhatsApp {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: #34d399;
+}
+
+.quickMaps {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #38bdf8;
+}
+
 /* Mobile responsive rules */
 @media (max-width: 640px) {
   .overlay {
-    padding: 10px;
+    padding: 8px;
+    align-items: flex-end;
   }
 
   .modal {
-    max-height: 94vh;
-    border-radius: 20px;
+    max-height: 92dvh;
+    border-radius: 20px 20px 14px 14px;
+  }
+
+  .quickActionBar {
+    grid-template-columns: repeat(2, 1fr);
+    margin-bottom: 16px;
   }
 
   .header {
-    padding: 18px 16px 14px 16px;
+    padding: 16px 16px 12px 16px;
   }
 
   .title {
-    font-size: 1.25rem;
+    font-size: 1.18rem;
   }
 
   .content {
-    padding: 16px;
+    padding: 14px 16px;
   }
 
   .mainGrid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
 
   .footer {
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
-    padding: 14px 16px;
+    padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
   }
 
   .leftActions {

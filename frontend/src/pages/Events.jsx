@@ -19,9 +19,45 @@ export const Events = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showForm, setShowForm] = useState(false);
 
+  const getHashEventId = () => {
+    const hash = window.location.hash || '';
+    const qIdx = hash.indexOf('?');
+    if (qIdx === -1) return null;
+    const params = new URLSearchParams(hash.slice(qIdx + 1));
+    const raw = params.get('eventId');
+    const parsed = raw ? parseInt(raw, 10) : NaN;
+    return Number.isNaN(parsed) ? null : parsed;
+  };
+
   useEffect(() => {
     fetchEvents();
   }, [refreshKey, showHistory]);
+
+  // Abrir automáticamente un evento si el usuario llega desde una notificación Push (#/events?eventId=X)
+  useEffect(() => {
+    const openFromHash = async () => {
+      const targetId = getHashEventId();
+      if (!targetId) return;
+      const inCurrent = events.find((e) => e.id === targetId);
+      if (inCurrent) {
+        setSelectedEvent(inCurrent);
+        return;
+      }
+      if (!loading) {
+        try {
+          const all = await eventsService.getAllEvents();
+          const found = all.find((e) => e.id === targetId);
+          if (found) setSelectedEvent(found);
+        } catch (_) {
+          // Ignorar si no existe
+        }
+      }
+    };
+
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [events, loading]);
 
   const fetchEvents = async () => {
     try {
@@ -68,6 +104,9 @@ export const Events = () => {
 
   const closeModal = () => {
     setSelectedEvent(null);
+    if (window.location.hash.startsWith('#/events?')) {
+      window.history.replaceState(null, '', '#/events');
+    }
   };
 
   return (
@@ -122,7 +161,7 @@ export const Events = () => {
                 🎴 Tarjetas
               </button>
               <button 
-                className={`${styles.viewBtn} ${view === 'table' ? styles.activeView : ''}`}
+                className={`${styles.viewBtn} ${styles.tableViewBtn} ${view === 'table' ? styles.activeView : ''}`}
                 onClick={() => setView('table')}
               >
                 📋 Tabla
@@ -195,6 +234,7 @@ export const Events = () => {
         <EventDetailModal 
           event={selectedEvent} 
           onClose={closeModal}
+          onUpdate={handleCreated}
           onEdit={(e) => { closeModal(); handleEdit(e); }}
         />
       )}

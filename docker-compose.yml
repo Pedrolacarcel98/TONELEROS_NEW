@@ -7,6 +7,8 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=sqlite:////data/toneleros.db
+      - UPLOAD_DIR=/data/uploads
+      - ACCESS_TOKEN_EXPIRE_MINUTES=43200
       - SECRET_KEY=your-secret-key-change-in-production
       - DEBUG=True
     volumes:

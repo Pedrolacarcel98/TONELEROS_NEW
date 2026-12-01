@@ -5,14 +5,16 @@ import os
 import uuid
 import shutil
 from typing import List
+from app.core.config import get_upload_dir
 from app.db.database import get_db
 from app.models.media import Media
 from app.schemas.media_schema import MediaResponse
 
 router = APIRouter(prefix="/api/media", tags=["media"])
 
-UPLOAD_DIR = "uploads/media"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+def _media_upload_dir() -> str:
+    return get_upload_dir("media")
 
 
 @router.get("/", response_model=List[MediaResponse])
@@ -35,12 +37,11 @@ async def upload_media(
         if not file.content_type.startswith("audio/") and file_ext not in valid_audio_extensions:
             raise HTTPException(status_code=400, detail="Formato de audio no soportado o inválido")
 
-    # Ensure directory
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    upload_dir = _media_upload_dir()
 
     file_ext = os.path.splitext(file.filename)[1]
     stored_name = f"{uuid.uuid4()}{file_ext}"
-    file_path = os.path.join(UPLOAD_DIR, stored_name)
+    file_path = os.path.join(upload_dir, stored_name)
 
     try:
         with open(file_path, "wb") as buffer:
@@ -70,7 +71,7 @@ def download_media(media_id: int, db: Session = Depends(get_db)):
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
 
-    file_path = os.path.join(UPLOAD_DIR, media.stored_name)
+    file_path = os.path.join(_media_upload_dir(), media.stored_name)
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="File not found on disk")
 
@@ -87,7 +88,7 @@ def view_media(media_id: int, db: Session = Depends(get_db)):
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
 
-    file_path = os.path.join(UPLOAD_DIR, media.stored_name)
+    file_path = os.path.join(_media_upload_dir(), media.stored_name)
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="File not found on disk")
 
@@ -100,7 +101,7 @@ def delete_media(media_id: int, db: Session = Depends(get_db)):
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
 
-    file_path = os.path.join(UPLOAD_DIR, media.stored_name)
+    file_path = os.path.join(_media_upload_dir(), media.stored_name)
     try:
         if os.path.exists(file_path):
             os.remove(file_path)

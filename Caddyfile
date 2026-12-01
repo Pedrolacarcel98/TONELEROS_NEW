@@ -1,19 +1,22 @@
 toneleros.in {
+    # Redirigir la API al Backend
+    handle /api* {
+        reverse_proxy backend:8000
+    }
+
+    # Redirigir ficheros subidos (/uploads) al Backend
+    handle /uploads* {
+        reverse_proxy backend:8000
+    }
+
+    # Evitar caché agresiva del Service Worker y del manifiesto PWA
+    header /sw.js Cache-Control "no-cache, no-store, must-revalidate"
+    header /manifest.webmanifest Cache-Control "no-cache"
+
     # Servir el Frontend
     handle {
         reverse_proxy frontend:3000
     }
 
-    # Redirigir la API al Backend
-    # Usamos reverse_proxy sin quitar el prefijo /api si el backend lo espera
-    # O permitimos que pase la ruta tal cual
-    handle /api* {
-        reverse_proxy backend:8000
-    }
-
     encode zstd gzip
-}
-
-n8n.toneleros.in {
-    reverse_proxy n8n:5678
 }

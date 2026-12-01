@@ -8,6 +8,8 @@ services:
       - "8000"
     environment:
       - DATABASE_URL=sqlite:////data/toneleros.db
+      - UPLOAD_DIR=/data/uploads
+      - ACCESS_TOKEN_EXPIRE_MINUTES=43200
       - SECRET_KEY=toneleros-super-secret-key-2026
       - DEBUG=False
       - ALLOWED_ORIGINS=["https://toneleros.in"]
@@ -40,20 +42,8 @@ services:
     depends_on:
       - frontend
       - backend
-      - n8n
-
-  n8n:
-    image: docker.n8n.io/n8nio/n8n
-    restart: always
-    environment:
-      - N8N_HOST=n8n.toneleros.in
-      - N8N_PORT=5678
-      - WEBHOOK_URL=https://n8n.toneleros.in/
-    volumes:
-      - n8n_data:/home/node/.n8n
 
 volumes:
   backend_data:
   caddy_data:
   caddy_config:
-  n8n_data:

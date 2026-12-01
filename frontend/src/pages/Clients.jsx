@@ -6,6 +6,7 @@ import styles from './Clients.module.css';
 
 export const Clients = () => {
   const [clients, setClients] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
@@ -62,6 +63,20 @@ export const Clients = () => {
     window.location.hash = '#/events';
   };
 
+  const filteredClients = clients.filter((c) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (c.nombre || '').toLowerCase().includes(q) ||
+      (c.telefono || '').toLowerCase().includes(q) ||
+      (c.email || '').toLowerCase().includes(q) ||
+      (c.direccion || '').toLowerCase().includes(q) ||
+      (c.notas || '').toLowerCase().includes(q)
+    );
+  });
+
+  const clientsWithPhone = clients.filter((c) => c.telefono && String(c.telefono).trim().length >= 6).length;
+
   return (
     <div className={styles.page}>
       <Header showBack={true} title="Clientes" />
@@ -74,16 +89,23 @@ export const Clients = () => {
               <span className={styles.overviewValue}>{clients.length}</span>
               <span className={styles.overviewLabel}>Total Clientes</span>
             </div>
-            {/* Mocked stat for visual completeness */}
             <div className={styles.overviewCard}>
-              <span className={styles.overviewValue}>+3</span>
-              <span className={styles.overviewLabel}>Nuevos este mes</span>
+              <span className={styles.overviewValue}>{clientsWithPhone}</span>
+              <span className={styles.overviewLabel}>Con Teléfono</span>
             </div>
           </div>
         )}
 
         <header className={styles.header}>
           <h1 className={styles.title}>Listado</h1>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="🔍 Buscar cliente, teléfono o lugar..."
+            className={styles.searchInput}
+            aria-label="Buscar clientes"
+          />
         </header>
 
         {/* Botón flotante en móvil, botón normal en desktop */}
@@ -116,8 +138,10 @@ export const Clients = () => {
         <section className={styles.listSection}>
           {loading ? (
             <div className={styles.loading}>Cargando clientes...</div>
-          ) : clients.length === 0 ? (
-            <div className={styles.empty}>No hay clientes registrados todavía.</div>
+          ) : filteredClients.length === 0 ? (
+            <div className={styles.empty}>
+              {search ? 'No hay clientes que coincidan con la búsqueda.' : 'No hay clientes registrados todavía.'}
+            </div>
           ) : (
             <div className={styles.tableWrapper}>
               <table className={styles.table}>
@@ -130,42 +154,65 @@ export const Clients = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {clients.map(client => (
-                    <tr key={client.id} className={styles.mobileCard}>
-                      <td className={styles.clientName}>
-                        <strong>{client.nombre}</strong>
-                        {client.notas && <small>{client.notas}</small>}
-                      </td>
-                      <td className={styles.clientContact}>
-                        <div>{client.telefono}</div>
-                        <small>{client.email}</small>
-                      </td>
-                      <td className={styles.clientAddress}>{client.direccion || '-'}</td>
-                      <td className={styles.actions}>
-                        <button 
-                          onClick={() => handleAddEvent(client)}
-                          className={styles.eventBtn}
-                          title="Crear Evento"
-                        >
-                          📅 Evento
-                        </button>
-                        <button 
-                          onClick={() => handleEdit(client)}
-                          className={styles.editBtn}
-                          title="Editar"
-                        >
-                          ✏️
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(client.id)}
-                          className={styles.deleteBtn}
-                          title="Eliminar"
-                        >
-                          🗑️
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {filteredClients.map((client) => {
+                    const digits = (client.telefono || '').replace(/\D/g, '');
+                    const hasPhone = digits.length >= 6;
+                    const waNum = digits.length === 9 ? `34${digits}` : digits;
+
+                    return (
+                      <tr key={client.id} className={styles.mobileCard}>
+                        <td className={styles.clientName}>
+                          <strong>{client.nombre}</strong>
+                          {client.notas && <small>{client.notas}</small>}
+                        </td>
+                        <td className={styles.clientContact}>
+                          {hasPhone ? (
+                            <div className={styles.phoneLinks}>
+                              <a href={`tel:${digits}`} className={styles.phonePill}>
+                                📞 {client.telefono}
+                              </a>
+                              <a
+                                href={`https://wa.me/${waNum}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={styles.waPill}
+                                title="Abrir WhatsApp"
+                              >
+                                💬 WhatsApp
+                              </a>
+                            </div>
+                          ) : (
+                            <div>{client.telefono || '-'}</div>
+                          )}
+                          {client.email && <small>{client.email}</small>}
+                        </td>
+                        <td className={styles.clientAddress}>{client.direccion || '-'}</td>
+                        <td className={styles.actions}>
+                          <button 
+                            onClick={() => handleAddEvent(client)}
+                            className={styles.eventBtn}
+                            title="Crear Evento"
+                          >
+                            📅 Evento
+                          </button>
+                          <button 
+                            onClick={() => handleEdit(client)}
+                            className={styles.editBtn}
+                            title="Editar"
+                          >
+                            ✏️
+                          </button>
+                          <button 
+                            onClick={() => handleDelete(client.id)}
+                            className={styles.deleteBtn}
+                            title="Eliminar"
+                          >
+                            🗑️
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

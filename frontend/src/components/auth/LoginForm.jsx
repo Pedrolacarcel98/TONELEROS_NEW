@@ -7,6 +7,7 @@ export const LoginForm = () => {
     email: '',
     password: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState(null);
 
@@ -67,10 +68,19 @@ export const LoginForm = () => {
 
   return (
     <div className={styles.loginContainer}>
+      <div className={styles.bgGlow} aria-hidden="true" />
       <main className={styles.loginBox} aria-labelledby="login-title">
         <header className={styles.header}>
-          <h1 id="login-title">🎸 Toneleros</h1>
-          <p>Gestión de Eventos y Producción</p>
+          <img
+            src="/logo.png"
+            alt="Toneleros"
+            className={styles.logoImg}
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          <h1 id="login-title">Toneleros</h1>
+          <p>Gestión de Actuaciones y Producción</p>
         </header>
 
         <form onSubmit={handleSubmit} className={styles.form} noValidate>
@@ -80,6 +90,9 @@ export const LoginForm = () => {
               id="login-email"
               name="email"
               type="email"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
               autoComplete="email"
               value={formData.email}
               onChange={handleChange}
@@ -99,20 +112,31 @@ export const LoginForm = () => {
 
           <div className={styles.formGroup}>
             <label htmlFor="login-password">Contraseña</label>
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="••••••••"
-              required
-              disabled={loading}
-              className={fieldErrors.password ? styles.inputError : ''}
-              aria-invalid={Boolean(fieldErrors.password)}
-              aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-            />
+            <div className={styles.passwordWrapper}>
+              <input
+                id="login-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                required
+                disabled={loading}
+                className={`${styles.passwordInput} ${fieldErrors.password ? styles.inputError : ''}`}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+              />
+              <button
+                type="button"
+                className={styles.togglePwdBtn}
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {showPassword ? '🙈' : '👁️'}
+              </button>
+            </div>
             {fieldErrors.password && (
               <span id="password-error" className={styles.fieldError} role="alert">
                 {fieldErrors.password}
@@ -137,7 +161,7 @@ export const LoginForm = () => {
         </form>
 
         <section className={styles.testUsers} aria-label="Usuarios de prueba para desarrollo">
-          <p className={styles.testUsersTitle}>Usuarios de prueba (clic para autocompletar):</p>
+          <p className={styles.testUsersTitle}>Acceso rápido (toca para rellenar):</p>
           <div className={styles.testUsersList}>
             <button
               type="button"

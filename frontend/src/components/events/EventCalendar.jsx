@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import styles from './EventCalendar.module.css';
 import { parseLocalDate } from '../../utils/dateUtils';
 import { getVacationsForDay } from '../../utils/vacationUtils';
@@ -6,6 +6,7 @@ import { getVacationsForDay } from '../../utils/vacationUtils';
 const EventCalendar = ({ events = [], vacations = [], onEventClick }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const touchStartX = useRef(null);
 
   const daysOfWeek = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   const months = [
@@ -108,8 +109,28 @@ const EventCalendar = ({ events = [], vacations = [], onEventClick }) => {
     return `${s} - ${e}`;
   };
 
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? null;
+    if (endX === null) return;
+    const delta = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 55) {
+      if (delta > 0) nextMonth();
+      else prevMonth();
+    }
+  };
+
   return (
-    <div className={styles.calendarContainer}>
+    <div
+      className={styles.calendarContainer}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <header className={styles.calendarHeader}>
         <div className={styles.headerTitleGroup}>
           <h2 className={styles.monthTitle}>

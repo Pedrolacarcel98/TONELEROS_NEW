@@ -58,9 +58,11 @@ export const Finance = () => {
     });
   }, [events, selectedYear]);
 
-  // Eventos válidos para cálculo de precio medio (no archivados, con presupuesto > 0)
+  // Eventos válidos para cálculo de precio medio (confirmados, no archivados, con presupuesto > 0)
   const validEventsForAverage = useMemo(() => {
-    return filteredEvents.filter(e => !e.archivado && Number(e.presupuesto) > 0);
+    return filteredEvents.filter(
+      e => !e.archivado && e.estado !== 'NEGOCIACION' && Number(e.presupuesto) > 0
+    );
   }, [filteredEvents]);
 
   // 1. Media total del precio de actuaciones
@@ -100,14 +102,21 @@ export const Finance = () => {
       return d >= today;
     });
 
-    const totalUpcoming = futureEvents.reduce((sum, e) => sum + (Number(e.presupuesto) || 0), 0);
-    const count = futureEvents.length;
+    const confirmedFuture = futureEvents.filter(e => e.estado !== 'NEGOCIACION');
+    const negotiationFuture = futureEvents.filter(e => e.estado === 'NEGOCIACION');
+
+    const totalUpcoming = confirmedFuture.reduce((sum, e) => sum + (Number(e.presupuesto) || 0), 0);
+    const count = confirmedFuture.length;
     const perMember = count > 0 ? Math.round(totalUpcoming / MEMBERS.length) : 0;
+
+    const negotiationTotal = negotiationFuture.reduce((sum, e) => sum + (Number(e.presupuesto) || 0), 0);
 
     return {
       totalUpcoming,
       count,
       perMember,
+      negotiationCount: negotiationFuture.length,
+      negotiationTotal,
     };
   }, [events, filteredEvents, selectedYear]);
 
@@ -285,10 +294,15 @@ export const Finance = () => {
               </div>
 
               <div className={styles.upcomingHero}>
-                <span className={styles.metricLabel}>Próximos Ingresos Totales</span>
+                <span className={styles.metricLabel}>Próximos Ingresos Confirmados</span>
                 <div className={styles.upcomingTotalVal}>
                   {upcomingMetrics.totalUpcoming.toLocaleString()} €
                 </div>
+                {upcomingMetrics.negotiationCount > 0 && (
+                  <small style={{ color: '#facc15', fontSize: '0.82rem', marginTop: '4px', display: 'block' }}>
+                    + {upcomingMetrics.negotiationTotal.toLocaleString()} € en negociación ({upcomingMetrics.negotiationCount} {upcomingMetrics.negotiationCount === 1 ? 'bolo' : 'bolos'} por confirmar)
+                  </small>
+                )}
               </div>
 
               <div className={styles.membersBreakdownTitle}>

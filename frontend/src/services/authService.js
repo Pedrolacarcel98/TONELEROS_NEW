@@ -14,6 +14,11 @@ export const authService = {
     return response.data;
   },
 
+  refreshSession: async () => {
+    const response = await apiClient.post('/auth/refresh');
+    return response.data;
+  },
+
   logout: () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');

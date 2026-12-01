@@ -13,11 +13,11 @@ if __name__ == "__main__":
         print(f"⚠️ Error during DB initialization: {e}")
     
     # Run uvicorn without --reload
-    # En producción usamos 4 workers para mayor estabilidad
+    # En producción con SQLite usamos 1 worker para evitar contención de locks (SQLITE_BUSY)
     subprocess.call([
         sys.executable, "-m", "uvicorn",
         "app.main:app",
         "--host", "0.0.0.0",
         "--port", "8000",
-        "--workers", "4"
+        "--workers", "1"
     ])

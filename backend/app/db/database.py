@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 from app.db.base import Base
@@ -37,5 +37,10 @@ def get_db():
         db.close()
 
 def init_db():
-    """Initialize database tables"""
+    """Initialize database tables and run lightweight idempotent SQLite migrations."""
     Base.metadata.create_all(bind=engine)
+    if "sqlite" in settings.DATABASE_URL:
+        with engine.begin() as conn:
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(agenda)")).fetchall()}
+            if cols and "updated_at" not in cols:
+                conn.execute(text("ALTER TABLE agenda ADD COLUMN updated_at DATETIME"))

@@ -23,13 +23,21 @@ export const AuthProvider = ({ children }) => {
       }
 
       try {
-        const currentUser = await authService.fetchMe();
+        // Renueva silenciosamente el token otros 30 días en cada arranque de la app
+        const refreshed = await authService.refreshSession();
         if (isMounted) {
-          authService.setUser(currentUser);
-          setUser(currentUser);
+          if (refreshed?.access_token) {
+            authService.setToken(refreshed.access_token);
+          }
+          if (refreshed?.user) {
+            authService.setUser(refreshed.user);
+            setUser(refreshed.user);
+          }
         }
-      } catch {
-        if (isMounted) {
+      } catch (err) {
+        // Solo cerramos sesión si el servidor rechaza explícitamente el token (401);
+        // si falla por falta de cobertura en el móvil, mantenemos al usuario guardado.
+        if (isMounted && err?.response?.status === 401) {
           authService.logout();
           setUser(null);
         }
@@ -91,7 +99,7 @@ export const AuthProvider = ({ children }) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         backgroundColor: 'var(--bg-color, #0f172a)',
         color: 'var(--text-secondary, #94a3b8)',
         fontSize: '1rem',

@@ -24,3 +24,14 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
 def get_current_user_profile(current_user: User = Depends(get_current_user)):
     """Get authenticated user profile from verified JWT token"""
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh_session(current_user: User = Depends(get_current_user)):
+    """Renueva el token JWT por otros 30 días mientras la sesión siga siendo válida."""
+    new_token = AuthService.generate_user_token(current_user)
+    return TokenResponse(
+        access_token=new_token,
+        token_type="bearer",
+        user=UserResponse.model_validate(current_user),
+    )

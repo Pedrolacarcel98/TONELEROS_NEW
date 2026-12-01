@@ -1,14 +1,26 @@
 import apiClient from './apiClient';
 
 const documentsService = {
-  upload: async (file) => {
+  upload: async (file, onProgress = null) => {
     const form = new FormData();
     form.append('file', file);
-    const res = await apiClient.post('/documents/', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const res = await apiClient.post('/documents/', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
+      onUploadProgress: onProgress
+        ? (evt) => {
+            if (evt.total) onProgress(Math.round((evt.loaded * 100) / evt.total));
+          }
+        : undefined,
+    });
     return res.data;
   },
   list: async () => {
     const res = await apiClient.get('/documents/');
+    return res.data;
+  },
+  getById: async (id) => {
+    const res = await apiClient.get(`/documents/${id}`);
     return res.data;
   },
   fetchArrayBuffer: async (doc) => {
